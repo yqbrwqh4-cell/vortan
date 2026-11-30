@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VORTAN – ניהול מייסדים</title>
+<link rel="icon" href="assets/favicon-32.png">
+<style>
+@font-face{font-family:Cinzel;font-weight:600;font-display:swap;src:url(assets/fonts/cinzel-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Frank;font-weight:400;font-display:swap;src:url(assets/fonts/frank-ruhl-libre-hebrew-400-normal.woff2) format('woff2')}
+@font-face{font-family:Frank;font-weight:500;font-display:swap;src:url(assets/fonts/frank-ruhl-libre-hebrew-500-normal.woff2) format('woff2')}
+@font-face{font-family:Garamond;font-weight:400;font-display:swap;src:url(assets/fonts/eb-garamond-latin-400-normal.woff2) format('woff2')}
+:root{--ink:#0b0a09;--ink2:#12110f;--ink3:#1a1815;--stone:#ddd1bb;--stone2:#a89d8b;--stone3:#6f675b;--line:rgba(221,209,187,.14);--line2:rgba(221,209,187,.3);--fire:#e27b34;--water:#4aa2ae}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--stone);font:400 17px/1.55 Frank,Garamond,Georgia,serif;min-height:100vh}
+.wrap{width:min(1100px,100% - 32px);margin:0 auto;padding:36px 0 60px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:44px}
+.brand b{font:600 20px Cinzel,serif;letter-spacing:.3em}
+.brand span{color:var(--stone2);font-size:15px}
+.login{max-width:380px;margin:18vh auto 0;text-align:center}
+.login .brand{justify-content:center;margin-bottom:34px}
+input,button,select{font:inherit;color:inherit}
+input[type=password],input[type=search]{width:100%;height:50px;background:var(--ink2);border:1px solid var(--line2);border-radius:0;padding:0 14px;color:var(--stone)}
+input:focus{outline:none;border-color:var(--stone)}
+.btn{height:50px;border:0;border-radius:0;background:var(--stone);color:var(--ink);padding:0 22px;cursor:pointer;font-weight:500;transition:background .25s}
+.btn:hover{background:var(--fire)}
+.btn.line{background:none;border:1px solid var(--line2);color:var(--stone)}
+.btn.line:hover{border-color:var(--stone);background:var(--ink3)}
+.login .btn{width:100%;margin-top:10px}
+.err{color:var(--fire);min-height:26px;margin-top:12px;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:22px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin-top:26px;border-top:1px solid var(--line);border-inline-start:1px solid var(--line)}
+.kpi{padding:18px;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line)}
+.kpi small{display:block;color:var(--stone2);font-size:14px}
+.kpi b{font:600 34px/1.2 Cinzel,serif;letter-spacing:.02em}
+.kpi em{font-style:normal;color:var(--stone3);font-size:14px}
+h2{font-weight:500;font-size:22px;margin:40px 0 14px}
+.days{display:grid;gap:6px}
+.day{display:grid;grid-template-columns:96px 1fr 44px;gap:12px;align-items:center;font-size:15px}
+.day .track{height:10px;background:var(--ink3)}
+.day .fill{height:100%;background:var(--stone2)}
+.day:last-child .fill{background:var(--fire)}
+.day span:first-child{color:var(--stone2);font-family:Garamond,serif;direction:ltr;text-align:right}
+.day b{font-weight:500;text-align:left;direction:ltr}
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.tools input{flex:1;min-width:200px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--stone2);font-weight:500;background:var(--ink2);position:sticky;top:0}
+td.e{direction:ltr;text-align:right;font-family:Garamond,serif;font-size:16px}
+tr.off td{color:var(--stone3);text-decoration:line-through}
+.tag{display:inline-block;padding:1px 8px;border:1px solid var(--line2);font-size:13px}
+.tag.yes{border-color:var(--fire);color:var(--fire)}
+.winners{margin-top:16px;border:1px solid var(--fire);padding:16px;display:none}
+.winners.show{display:block}
+.winners ol{margin-top:8px;padding-inline-start:24px;direction:ltr;text-align:left;font-family:Garamond,serif}
+.muted{color:var(--stone3);font-size:14px}
+.hide{display:none!important}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <form class="login" id="login">
+    <div class="brand"><img src="assets/emblem.webp" alt=""><b>VORTAN</b></div>
+    <input type="password" id="pw" placeholder="סיסמת ניהול" autocomplete="current-password" required>
+    <button class="btn" type="submit">כניסה</button>
+    <p class="err" id="loginErr"></p>
+  </form>
+
+  <div id="dash" class="hide">
+    <div class="bar">
+      <div class="brand"><img src="assets/emblem.webp" alt=""><b>VORTAN</b><span>ניהול מייסדים</span></div>
+      <div class="actions">
+        <button class="btn line" id="refresh" type="button">רענון</button>
+        <button class="btn line" id="draw" type="button">הגרלת 10 זוכים</button>
+        <button class="btn" id="csv" type="button">הורדת רשימה (CSV)</button>
+        <button class="btn line" id="logout" type="button">יציאה</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><small>מייסדים פעילים</small><b id="kActive">0</b><em id="kPublic"></em></div>
+      <div class="kpi"><small>נרשמו היום</small><b id="kToday">0</b></div>
+      <div class="kpi"><small>גלימות שחולקו</small><b id="kCloak">0</b><em id="kCloakLeft"></em></div>
+      <div class="kpi"><small>הסירו את עצמם</small><b id="kUnsub">0</b></div>
+    </div>
+
+    <div class="winners" id="winners"></div>
+
+    <h2>הרשמות לפי יום</h2>
+    <div class="days" id="days"></div>
+
+    <h2>כל המייסדים <span class="muted" id="totalNote"></span></h2>
+    <div class="tools"><input type="search" id="q" placeholder="חיפוש אימייל"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>#</th><th>תאריך</th><th>אימייל</th><th>שפה</th><th>גלימה</th><th>מקור</th><th>מצב</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:12px">כדי להסיר מישהו ידנית: בגיליון, בעמודה Status, לכתוב unsubscribed. לא למחוק שורות.</p>
+  </div>
+</div>
+
+<script>
+/* ===================== SETTINGS ===================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyN6zZnRAhs7LWPdFvcixabl5jQx9J-IPGXzOX7fpMbxmeiT3BMikkokPxqzlFx79Pc/exec';   // same URL as in index.html
+/* ==================================================== */
+
+let data = null, pw = '';
+try { pw = sessionStorage.getItem('vortan_pw') || ''; } catch(e) {}
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function load(){
+  $('loginErr').textContent = '';
+  let d;
+  try {
+    const r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'admin', password: pw }) });
+    d = await r.json();
+  } catch(e) { $('loginErr').textContent = 'אין חיבור לשרת. לבדוק את ה־API_URL.'; return showLogin(); }
+  if (!d.ok) {
+    $('loginErr').textContent = d.error === 'locked' ? 'יותר מדי ניסיונות. נסו שוב בעוד 10 דקות.' : 'סיסמה שגויה.';
+    try { sessionStorage.removeItem('vortan_pw'); } catch(e) {}
+    return showLogin();
+  }
+  try { sessionStorage.setItem('vortan_pw', pw); } catch(e) {}
+  data = d; render();
+}
+function showLogin(){ $('login').classList.remove('hide'); $('dash').classList.add('hide'); }
+
+function render(){
+  $('login').classList.add('hide'); $('dash').classList.remove('hide');
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone:'Asia/Jerusalem' });
+  const td = data.perDay.find(x => x.day === today);
+  $('kActive').textContent = data.active;
+  $('kPublic').textContent = data.active >= data.publicMin ? 'המספר מוצג בדף' : `המספר יוצג בדף מ־${data.publicMin}`;
+  $('kToday').textContent = td ? td.count : 0;
+  $('kCloak').textContent = data.cloaks;
+  $('kCloakLeft').textContent = `נשארו ${Math.max(0, data.cloakLimit - data.cloaks)} מתוך ${data.cloakLimit}`;
+  $('kUnsub').textContent = data.unsubscribed;
+  $('totalNote').textContent = `(${data.total} בסך הכול)`;
+  const max = Math.max(1, ...data.perDay.map(x => x.count));
+  $('days').innerHTML = data.perDay.length ? data.perDay.slice(-30).map(x =>
+    `<div class="day"><span>${esc(x.day)}</span><div class="track"><div class="fill" style="width:${(x.count / max * 100).toFixed(1)}%"></div></div><b>${x.count}</b></div>`).join('')
+    : '<p class="muted">עוד אין הרשמות.</p>';
+  drawRows();
+}
+function drawRows(){
+  const q = $('q').value.trim().toLowerCase();
+  const list = data.rows.filter(r => !q || r.email.includes(q)).slice().reverse();
+  $('rows').innerHTML = list.length ? list.map(r =>
+    `<tr class="${r.status === 'active' ? '' : 'off'}"><td>${r.no}</td><td>${esc(r.time)}</td><td class="e">${esc(r.email)}</td><td>${r.lang === 'he' ? 'עברית' : 'English'}</td>
+     <td>${r.cloak === 'yes' ? '<span class="tag yes">כן</span>' : '<span class="tag">לא</span>'}</td><td>${esc(r.source)}</td><td>${r.status === 'active' ? 'פעיל' : 'הוסר'}</td></tr>`).join('')
+    : '<tr><td colspan="7" class="muted">אין תוצאות</td></tr>';
+}
+
+function csvCell(v){
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;      // stop spreadsheet formulas
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function downloadCsv(){
+  const base = new URL('./', location.href).href;
+  const head = ['founder_no','signed_up','email','language','consent','cloak','status','source','unsubscribe_link'];
+  const lines = [head.join(',')].concat(data.rows.map(r => [r.no, r.time, r.email, r.lang, r.consent, r.cloak, r.status, r.source,
+    `${base}?unsub=${encodeURIComponent(r.email)}&t=${r.t}`].map(csvCell).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `vortan-founders-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function drawWinners(){
+  const pool = data.rows.filter(r => r.status === 'active');
+  const box = $('winners');
+  if (pool.length < 1) { box.innerHTML = 'אין עדיין מייסדים פעילים להגרלה.'; box.classList.add('show'); return; }
+  const n = Math.min(10, pool.length), picked = [], idx = pool.map((_, i) => i);
+  for (let i = 0; i < n; i++) {                                   // fair random pick (crypto)
+    const r = new Uint32Array(1); crypto.getRandomValues(r);
+    const j = i + (r[0] % (idx.length - i));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+    picked.push(pool[idx[i]]);
+  }
+  const when = new Date().toLocaleString('he-IL', { timeZone:'Asia/Jerusalem' });
+  box.innerHTML = `<b>${n} זוכים הוגרלו באקראי מתוך ${pool.length} מייסדים פעילים</b> <span class="muted">(${esc(when)}. כדאי לצלם מסך לתיעוד)</span>
+    <ol>${picked.map(p => `<li>#${p.no} – ${esc(p.email)}</li>`).join('')}</ol>`;
+  box.classList.add('show');
+}
+
+$('login').addEventListener('submit', e => { e.preventDefault(); pw = $('pw').value; load(); });
+$('refresh').addEventListener('click', load);
+$('csv').addEventListener('click', downloadCsv);
+$('draw').addEventListener('click', () => { if (confirmDraw()) drawWinners(); });
+$('logout').addEventListener('click', () => { pw = ''; try { sessionStorage.removeItem('vortan_pw'); } catch(e) {} data = null; $('pw').value = ''; showLogin(); });
+$('q').addEventListener('input', drawRows);
+function confirmDraw(){ return !$('winners').classList.contains('show') || window.__noConfirm || confirm('להגריל מחדש? ההגרלה הקודמת תוחלף.'); }
+if (pw) load();
+</script>
+</body>
+</html>
